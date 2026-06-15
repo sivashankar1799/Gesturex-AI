@@ -1,0 +1,9 @@
+{
+    "Open Palm":       { "command": "Activate AI",         "color": "#00f5ff" },
+    "Fist":            { "command": "Stop AI",             "color": "#ff00aa" },
+    "Thumbs Up":       { "command": "Confirm",             "color": "#00ff88" },
+    "Peace Sign":      { "command": "Screenshot",          "color": "#ffd500" },
+    "Pointing Finger": { "command": "Cursor Control mode", "color": "#0080ff" },
+    "OK Sign":         { "command": "Acknowledge",         "color": "#aa66ff" },
+    "Rock Sign":       { "command": "Custom Trigger",      "color": "#ff6600" }
+  }

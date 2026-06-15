@@ -1,0 +1,225 @@
+:root{
+    --bg:#0a0a0f;
+    --cyan:#00f5ff;
+    --blue:#0080ff;
+    --magenta:#ff00aa;
+    --white:#eafdff;
+    --glass:rgba(10,18,28,0.45);
+    --border:rgba(0,245,255,0.35);
+    --glow:0 0 18px rgba(0,245,255,0.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:'Rajdhani',sans-serif;
+    background:var(--bg);
+    color:var(--white);
+    overflow-x:hidden;
+    position:relative;
+  }
+  #bg-particles{position:fixed;inset:0;z-index:0;display:block}
+  .grid-overlay{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,245,255,0.04) 1px,transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 90%);
+  }
+  
+  /* ---------- Header ---------- */
+  .hud-header{
+    position:relative;z-index:5;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 26px;
+    border-bottom:1px solid var(--border);
+    background:rgba(5,10,16,0.55);
+    backdrop-filter:blur(12px);
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand-logo{width:52px;height:52px;filter:drop-shadow(0 0 8px var(--cyan))}
+  .logo-svg{width:100%;height:100%}
+  .brand-text h1{
+    font-family:'Orbitron',sans-serif;font-weight:900;letter-spacing:3px;
+    font-size:26px;color:var(--white);text-shadow:var(--glow);
+  }
+  .brand-text h1 span{color:var(--magenta);text-shadow:0 0 18px var(--magenta)}
+  .brand-text p{font-size:11px;letter-spacing:4px;color:var(--cyan);opacity:.7}
+  .header-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .stat-pill{
+    font-family:'Orbitron',monospace;font-size:12px;letter-spacing:1px;
+    padding:6px 12px;border:1px solid var(--border);border-radius:20px;
+    background:var(--glass);display:flex;align-items:center;gap:8px;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--magenta);box-shadow:0 0 8px var(--magenta)}
+  .dot.online{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+  .toggle-btn{
+    font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer;
+    padding:8px 14px;border:1px solid var(--border);border-radius:6px;
+    background:var(--glass);color:var(--white);transition:.2s;
+  }
+  .toggle-btn:hover{box-shadow:var(--glow);border-color:var(--cyan)}
+  .toggle-btn.active{color:var(--cyan);border-color:var(--cyan);box-shadow:var(--glow)}
+  
+  /* ---------- Dashboard grid ---------- */
+  .dashboard{
+    position:relative;z-index:2;
+    display:grid;gap:18px;padding:20px;
+    grid-template-columns:repeat(4,1fr);
+    grid-auto-rows:minmax(120px,auto);
+  }
+  .panel-camera{grid-column:span 2;grid-row:span 2}
+  .panel-status{grid-column:span 1;grid-row:span 2}
+  .panel-history{grid-column:span 1;grid-row:span 2}
+  .panel-airwrite{grid-column:span 1}
+  .panel-perf{grid-column:span 1}
+  .panel-chat{grid-column:span 1}
+  .panel-train{grid-column:span 1}
+  
+  .panel{
+    background:var(--glass);
+    border:1px solid var(--border);
+    border-radius:14px;
+    backdrop-filter:blur(12px);
+    box-shadow:0 0 22px rgba(0,128,255,0.12),inset 0 0 30px rgba(0,128,255,0.04);
+    padding:16px;display:flex;flex-direction:column;
+    position:relative;overflow:hidden;
+  }
+  .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .panel-head h2{
+    font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:2px;
+    color:var(--cyan);text-transform:uppercase;
+  }
+  .badge{
+    font-family:'Orbitron',monospace;font-size:11px;color:var(--magenta);
+    border:1px solid var(--magenta);border-radius:12px;padding:2px 10px;
+  }
+  
+  /* entrance */
+  .fade-in{opacity:0;transform:translateY(24px);animation:rise .6s ease forwards;animation-delay:calc(var(--d)*.09s)}
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+  
+  /* ---------- Camera ---------- */
+  .camera-stage{
+    position:relative;flex:1;min-height:340px;border-radius:10px;overflow:hidden;
+    background:#05080c;border:1px solid rgba(0,245,255,0.18);
+  }
+  .camera-stage video,.camera-stage canvas{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  }
+  #webcam{transform:scaleX(-1);opacity:0}
+  #processed{transform:scaleX(-1)}
+  #skeleton3d{pointer-events:none;mix-blend-mode:screen}
+  #airdraw{pointer-events:none}
+  .scanlines{
+    position:absolute;inset:0;pointer-events:none;z-index:6;
+    background:repeating-linear-gradient(0deg,rgba(0,245,255,0.06) 0px,rgba(0,245,255,0.06) 1px,transparent 2px,transparent 4px);
+    animation:scan 6s linear infinite;
+  }
+  @keyframes scan{0%{background-position:0 0}100%{background-position:0 40px}}
+  .corner{position:absolute;width:26px;height:26px;border:2px solid var(--cyan);z-index:7;filter:drop-shadow(0 0 5px var(--cyan))}
+  .corner.tl{top:8px;left:8px;border-right:0;border-bottom:0}
+  .corner.tr{top:8px;right:8px;border-left:0;border-bottom:0}
+  .corner.bl{bottom:8px;left:8px;border-right:0;border-top:0}
+  .corner.br{bottom:8px;right:8px;border-left:0;border-top:0}
+  .cam-overlay-info{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:7}
+  .aw-indicator{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px;
+    padding:4px 12px;border:1px solid var(--border);border-radius:14px;background:rgba(0,0,0,0.5);color:#888}
+  .aw-indicator.on{color:var(--magenta);border-color:var(--magenta);box-shadow:0 0 12px var(--magenta)}
+  .camera-controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  
+  .action-btn{
+    flex:1;min-width:120px;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px;
+    cursor:pointer;padding:10px 12px;border:1px solid var(--border);border-radius:8px;
+    background:rgba(0,128,255,0.08);color:var(--white);transition:.2s;
+  }
+  .action-btn:hover{background:rgba(0,245,255,0.16);box-shadow:var(--glow);border-color:var(--cyan)}
+  .action-btn.small{min-width:0;padding:8px 10px;font-size:10px}
+  .action-btn.rec{color:var(--magenta);border-color:var(--magenta);box-shadow:0 0 14px var(--magenta)}
+  
+  /* ---------- AI Status / Radar ---------- */
+  .panel-status{align-items:center}
+  .radar{position:relative;width:180px;height:180px;border-radius:50%;margin:6px auto 14px;
+    border:1px solid var(--border);background:radial-gradient(circle,rgba(0,245,255,0.06),transparent 70%)}
+  .radar-rings{position:absolute;inset:0;border-radius:50%;
+    background:
+      radial-gradient(circle,transparent 28%,rgba(0,245,255,0.12) 29%,transparent 30%),
+      radial-gradient(circle,transparent 56%,rgba(0,245,255,0.12) 57%,transparent 58%),
+      radial-gradient(circle,transparent 84%,rgba(0,245,255,0.12) 85%,transparent 86%);}
+  .radar-sweep{position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from 0deg,rgba(0,245,255,0.55),transparent 32%);
+    animation:sweep 3s linear infinite;mix-blend-mode:screen;}
+  @keyframes sweep{to{transform:rotate(360deg)}}
+  .radar-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',sans-serif;font-size:30px;color:var(--cyan);text-shadow:var(--glow)}
+  .gesture-name{font-family:'Orbitron',sans-serif;font-size:20px;letter-spacing:2px;
+    color:var(--white);text-align:center;margin-bottom:14px;min-height:26px;text-shadow:var(--glow)}
+  .gesture-name.pulse{animation:pulse .6s ease}
+  @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.12);text-shadow:0 0 26px var(--magenta)}100%{transform:scale(1)}}
+  .confidence-wrap{width:100%;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .conf-label{font-size:11px;letter-spacing:1px;color:var(--cyan);font-family:'Orbitron'}
+  .conf-bar{flex:1;height:10px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:rgba(0,0,0,0.4)}
+  .conf-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:var(--glow);transition:width .25s}
+  .conf-val{font-family:'Orbitron',monospace;font-size:13px;color:var(--cyan);width:42px;text-align:right}
+  .command-indicator{width:100%;text-align:center;padding:12px;border:1px dashed var(--border);border-radius:10px;background:rgba(0,128,255,0.05)}
+  .ci-label{display:block;font-size:10px;letter-spacing:2px;color:var(--cyan);font-family:'Orbitron'}
+  .ci-value{display:block;margin-top:6px;font-family:'Orbitron';font-size:16px;color:var(--magenta);text-shadow:0 0 12px var(--magenta)}
+  
+  /* ---------- History ---------- */
+  .history-list{list-style:none;overflow-y:auto;flex:1;max-height:360px;display:flex;flex-direction:column;gap:6px}
+  .history-list li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid rgba(0,245,255,0.15);
+    border-radius:7px;background:rgba(0,128,255,0.05);font-size:13px;animation:rise .4s ease}
+  .history-list li .hg{color:var(--cyan);font-weight:700}
+  .history-list li .ht{font-family:'Orbitron',monospace;font-size:11px;color:#7fd8ff;opacity:.8}
+  
+  /* ---------- Air writing holo ---------- */
+  .holo-panel{position:relative;flex:1;min-height:120px;border:1px solid var(--border);border-radius:10px;
+    background:linear-gradient(180deg,rgba(0,245,255,0.06),rgba(255,0,170,0.04));display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .holo-text{font-family:'Orbitron',sans-serif;font-size:34px;letter-spacing:4px;color:var(--cyan);text-shadow:var(--glow);min-height:40px}
+  .holo-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,rgba(0,245,255,0.25),transparent 60%);pointer-events:none}
+  
+  /* ---------- Performance ---------- */
+  .perf-grid{display:flex;gap:12px;margin-bottom:12px}
+  .perf-metric{flex:1;text-align:center;border:1px solid var(--border);border-radius:10px;padding:12px;background:rgba(0,128,255,0.05)}
+  .metric-val{font-family:'Orbitron',monospace;font-size:30px;color:var(--cyan);text-shadow:var(--glow)}
+  .metric-label{font-size:10px;letter-spacing:2px;color:#7fd8ff}
+  .gauge-wrap{flex:1;display:flex;align-items:center;justify-content:center;max-height:200px}
+  
+  /* ---------- Chat ---------- */
+  .chat-log{flex:1;overflow-y:auto;max-height:220px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding-right:4px}
+  .chat-msg{padding:8px 12px;border-radius:10px;font-size:14px;max-width:90%;animation:rise .3s ease}
+  .chat-msg.user{align-self:flex-end;background:rgba(0,128,255,0.18);border:1px solid var(--blue)}
+  .chat-msg.ai{align-self:flex-start;background:rgba(255,0,170,0.12);border:1px solid var(--magenta);color:#ffd6f0}
+  .chat-input-row{display:flex;gap:8px}
+  .chat-input-row input,.train-form input{
+    flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:8px;
+    background:rgba(0,0,0,0.4);color:var(--white);font-family:'Rajdhani';font-size:14px;outline:none}
+  .chat-input-row input:focus,.train-form input:focus{border-color:var(--cyan);box-shadow:var(--glow)}
+  
+  /* ---------- Train ---------- */
+  .train-form{display:flex;flex-direction:column;gap:10px}
+  .train-row,.macro-row{display:flex;gap:8px}
+  .sample-status{font-family:'Orbitron',monospace;font-size:12px;color:var(--cyan);text-align:center}
+  
+  /* ---------- Footer ---------- */
+  .hud-footer{position:relative;z-index:5;text-align:center;padding:12px;
+    font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;color:#5fb8d8;
+    border-top:1px solid var(--border);background:rgba(5,10,16,0.5);backdrop-filter:blur(10px)}
+  .hud-footer span{color:var(--cyan)}
+  #footer-status{color:var(--cyan)}
+  
+  /* scrollbars */
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-thumb{background:rgba(0,245,255,0.4);border-radius:6px}
+  
+  /* ---------- Responsive ---------- */
+  @media(max-width:1100px){
+    .dashboard{grid-template-columns:repeat(2,1fr)}
+    .panel-camera{grid-column:span 2}
+  }
+  @media(max-width:680px){
+    .dashboard{grid-template-columns:1fr}
+    .panel-camera,.panel-status,.panel-history,.panel-airwrite,.panel-perf,.panel-chat,.panel-train{grid-column:span 1}
+    .hud-header{flex-direction:column;gap:10px}
+    .brand-text h1{font-size:20px}
+  }

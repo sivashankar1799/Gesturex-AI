@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GestureX AI — Neural Gesture Interface</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>✋</text></svg>" />
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- Background particle canvas -->
+<canvas id="bg-particles"></canvas>
+<div class="grid-overlay"></div>
+
+<!-- Header -->
+<header class="hud-header">
+  <div class="brand">
+    <div class="brand-logo">
+      <svg viewBox="0 0 64 64" class="logo-svg">
+        <g fill="none" stroke="#00f5ff" stroke-width="2.2" stroke-linecap="round">
+          <path d="M20 50 L20 30 M27 50 L27 22 M34 50 L34 20 M41 50 L41 26 M16 40 L20 50 L41 50 L46 38"/>
+        </g>
+        <g fill="#ff00aa">
+          <circle cx="20" cy="30" r="2"/><circle cx="27" cy="22" r="2"/>
+          <circle cx="34" cy="20" r="2"/><circle cx="41" cy="26" r="2"/>
+        </g>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>GESTURE<span>X</span> AI</h1>
+      <p>NEURAL HAND-GESTURE INTERFACE v1.0</p>
+    </div>
+  </div>
+  <div class="header-status">
+    <div class="stat-pill"><span class="dot" id="conn-dot"></span><span id="conn-text">CONNECTING…</span></div>
+    <div class="stat-pill"><span id="clock">--:--:--</span></div>
+    <button id="btn-voice" class="toggle-btn active">🔊 VOICE</button>
+    <button id="btn-export" class="toggle-btn">⬇ EXPORT PDF</button>
+  </div>
+</header>
+
+<!-- Dashboard grid -->
+<main class="dashboard">
+
+  <!-- Camera -->
+  <section class="panel panel-camera fade-in" style="--d:0">
+    <div class="panel-head"><h2>◉ LIVE CAMERA FEED</h2><span class="badge" id="hand-count">0 HANDS</span></div>
+    <div class="camera-stage">
+      <video id="webcam" autoplay playsinline muted></video>
+      <canvas id="processed"></canvas>
+      <canvas id="skeleton3d"></canvas>
+      <canvas id="airdraw"></canvas>
+      <div class="scanlines"></div>
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="cam-overlay-info">
+        <span id="airwrite-indicator" class="aw-indicator">AIR-DRAW: OFF</span>
+      </div>
+    </div>
+    <div class="camera-controls">
+      <button id="btn-start" class="action-btn">▶ START CAMERA</button>
+      <button id="btn-screenshot" class="action-btn">📸 SCREENSHOT</button>
+      <button id="btn-airdraw" class="action-btn">✎ AIR DRAW</button>
+      <button id="btn-clear-draw" class="action-btn">⌫ CLEAR</button>
+    </div>
+  </section>
+
+  <!-- AI Status -->
+  <section class="panel panel-status fade-in" style="--d:1">
+    <div class="panel-head"><h2>◉ AI STATUS</h2></div>
+    <div class="radar">
+      <div class="radar-sweep"></div>
+      <div class="radar-rings"></div>
+      <div class="radar-center" id="radar-center">—</div>
+    </div>
+    <div class="gesture-name" id="gesture-name">NO SIGNAL</div>
+    <div class="confidence-wrap">
+      <span class="conf-label">CONFIDENCE</span>
+      <div class="conf-bar"><div class="conf-fill" id="conf-fill"></div></div>
+      <span class="conf-val" id="conf-val">0%</span>
+    </div>
+    <div class="command-indicator" id="command-indicator">
+      <span class="ci-label">ACTIVE COMMAND</span>
+      <span class="ci-value" id="ci-value">STANDBY</span>
+    </div>
+  </section>
+
+  <!-- History -->
+  <section class="panel panel-history fade-in" style="--d:2">
+    <div class="panel-head"><h2>◉ GESTURE HISTORY</h2><span class="badge" id="hist-count">0</span></div>
+    <ul class="history-list" id="history-list"></ul>
+  </section>
+
+  <!-- Air Writing -->
+  <section class="panel panel-airwrite fade-in" style="--d:3">
+    <div class="panel-head"><h2>◉ AIR WRITING OUTPUT</h2></div>
+    <div class="holo-panel">
+      <div class="holo-text" id="airwrite-output"></div>
+      <div class="holo-glow"></div>
+    </div>
+    <button id="btn-recognize" class="action-btn small">⌁ RECOGNIZE STROKES</button>
+  </section>
+
+  <!-- Performance -->
+  <section class="panel panel-perf fade-in" style="--d:4">
+    <div class="panel-head"><h2>◉ PERFORMANCE STATS</h2></div>
+    <div class="perf-grid">
+      <div class="perf-metric"><div class="metric-val" id="fps-val">0</div><div class="metric-label">FPS</div></div>
+      <div class="perf-metric"><div class="metric-val" id="lat-val">0</div><div class="metric-label">MS LATENCY</div></div>
+    </div>
+    <div class="gauge-wrap"><canvas id="accuracy-gauge"></canvas></div>
+  </section>
+
+  <!-- AI Chat -->
+  <section class="panel panel-chat fade-in" style="--d:5">
+    <div class="panel-head"><h2>◉ AI ASSISTANT</h2></div>
+    <div class="chat-log" id="chat-log"></div>
+    <div class="chat-input-row">
+      <input id="chat-input" type="text" placeholder="Enter command…" />
+      <button id="chat-send" class="action-btn small">SEND</button>
+    </div>
+  </section>
+
+  <!-- Custom Gesture Creator -->
+  <section class="panel panel-train fade-in" style="--d:6">
+    <div class="panel-head"><h2>◉ CUSTOM GESTURE CREATOR</h2></div>
+    <div class="train-form">
+      <input id="gesture-label" type="text" placeholder="GESTURE NAME" />
+      <input id="gesture-command" type="text" placeholder="AI COMMAND (optional)" />
+      <div class="train-row">
+        <button id="btn-record" class="action-btn small">● RECORD SAMPLES</button>
+        <button id="btn-retrain" class="action-btn small">⚙ RETRAIN MODEL</button>
+      </div>
+      <div class="sample-status" id="sample-status">SAMPLES: 0</div>
+      <div class="macro-row">
+        <button id="btn-macro-rec" class="action-btn small">⦿ REC MACRO</button>
+        <button id="btn-macro-play" class="action-btn small">▷ PLAY MACRO</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="hud-footer">
+  <span>GESTUREX AI</span> · MEDIAPIPE + OPENCV + FLASK · STATUS: <span id="footer-status">ONLINE</span>
+</footer>
+
+<!-- App scripts -->
+<script src="{{ url_for('static', filename='js/particles.js') }}"></script>
+<script src="{{ url_for('static', filename='js/skeleton.js') }}"></script>
+<script src="{{ url_for('static', filename='js/airwrite.js') }}"></script>
+<script src="{{ url_for('static', filename='js/gestures.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
