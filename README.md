@@ -212,13 +212,20 @@ http://localhost:5000
 * Confidence Tracking
 * Gesture Analytics
 
+<img width="1872" height="892" alt="image" src="https://github.com/user-attachments/assets/f0e4ebde-da59-4a00-b3a6-fc299c04c40f" />
+
+<img width="1917" height="882" alt="image" src="https://github.com/user-attachments/assets/9fcf6993-960b-4b8c-aa0e-07f5d69ca458" />
+
+
 ### Air Draw Mode
 
 * Draw using finger movements
 * Real-time rendering
 * Gesture-based interaction
 
----
+<img width="1915" height="851" alt="image" src="https://github.com/user-attachments/assets/587aa4c7-e325-4708-a838-337a03b25c5d" />
+
+  
 
 ## 🧠 How It Works
 
